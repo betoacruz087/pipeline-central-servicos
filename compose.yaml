@@ -1,0 +1,16 @@
+services:
+  pipeline-bigquery:
+    build:
+      context: .
+    image: cruzb/pipeline-central-servicos:v2-bigquery
+    command: ["python", "-m", "scripts.executar_pipeline_bigquery"]
+
+    env_file:
+      - .env
+
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /tmp/application_default_credentials.json
+
+    volumes:
+      - ./data:/app/data
+      - ${HOME}/.config/gcloud/application_default_credentials.json:/tmp/application_default_credentials.json:ro
