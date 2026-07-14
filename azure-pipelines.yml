@@ -1,0 +1,36 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+    displayName: Baixar codigo do repositorio
+
+  - task: UsePythonVersion@0
+    displayName: Configurar Python 3.14
+    inputs:
+      versionSpec: "3.14"
+      addToPath: true
+
+  - script: |
+      python -m pip install --upgrade pip
+      python -m pip install -r requirements.txt
+    displayName: Instalar dependencias
+
+  - script: |
+      python -m pytest -q
+    displayName: Executar testes Python
+
+  - script: |
+      docker build -t pipeline-central-servicos:ci .
+    displayName: Construir imagem Docker
+
+  - script: |
+      docker run --rm \
+        pipeline-central-servicos:ci \
+        python -c "from google.cloud import bigquery; import pandas_gbq; print('Imagem Docker validada com sucesso')"
+    displayName: Validar imagem Docker
